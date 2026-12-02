@@ -1,0 +1,44 @@
+table Product
+	lineageTag: c810c5cc-0000-4000-8000-c810c5ccc810
+
+	column ProductKey
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: e47b13e7-0000-4000-8000-e47b13e7e47b
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column ProductName
+		dataType: string
+		lineageTag: 4c8d93b2-0000-4000-8000-4c8d93b24c8d
+		summarizeBy: none
+		sourceColumn: ProductName
+
+	column Category
+		dataType: string
+		lineageTag: 325a6240-0000-4000-8000-325a6240325a
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Subcategory
+		dataType: string
+		lineageTag: 5db0f380-0000-4000-8000-5db0f3805db0
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+	column ListPrice
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 99a5e87c-0000-4000-8000-99a5e87c99a5
+		summarizeBy: sum
+		sourceColumn: ListPrice
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("sql-prod-01.northwind.local", "RetailDW"),
+				    Data = Source{[Schema="dbo",Item="DimProduct"]}[Data]
+				in
+				    Data

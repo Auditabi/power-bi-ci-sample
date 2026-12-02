@@ -1,0 +1,25 @@
+relationship f2b2385c-0000-4000-8000-f2b2385cf2b2
+	fromColumn: Sales.ProductKey
+	toColumn: Product.ProductKey
+
+relationship e110af4f-0000-4000-8000-e110af4fe110
+	crossFilteringBehavior: bothDirections
+	fromColumn: Sales.CustomerCode
+	toColumn: Customer.CustomerCode
+
+relationship 9017bca4-0000-4000-8000-9017bca49017
+	fromColumn: Sales.StoreKey
+	toColumn: Store.StoreKey
+
+relationship 5a0705a4-0000-4000-8000-5a0705a45a07
+	fromColumn: Sales.OrderDate
+	toColumn: Calendar.Date
+
+relationship 3987687b-0000-4000-8000-3987687b3987
+	isActive: false
+	fromColumn: Sales.ShipDate
+	toColumn: Calendar.Date
+
+relationship c1f3cef4-0000-4000-8000-c1f3cef4c1f3
+	fromColumn: 'Budget FY'.Category
+	toColumn: Product.Category

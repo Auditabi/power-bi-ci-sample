@@ -1,0 +1,80 @@
+table Sales
+	lineageTag: 7ea9f93c-0000-4000-8000-7ea9f93c7ea9
+
+	column OrderDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 701d1dbc-0000-4000-8000-701d1dbc701d
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+	column ShipDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 07f5d8a8-0000-4000-8000-07f5d8a807f5
+		summarizeBy: none
+		sourceColumn: ShipDate
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: ce349364-0000-4000-8000-ce349364ce34
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column CustomerCode
+		dataType: string
+		lineageTag: c85f9e70-0000-4000-8000-c85f9e70c85f
+		summarizeBy: none
+		sourceColumn: CustomerCode
+
+	column StoreKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 88891768-0000-4000-8000-888917688889
+		summarizeBy: none
+		sourceColumn: StoreKey
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: a3a83f5f-0000-4000-8000-a3a83f5fa3a8
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column NetAmount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: bbf09080-0000-4000-8000-bbf09080bbf0
+		summarizeBy: sum
+		sourceColumn: NetAmount
+
+	column CostAmount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 98c941b4-0000-4000-8000-98c941b498c9
+		summarizeBy: sum
+		sourceColumn: CostAmount
+
+	column OrderComment
+		dataType: string
+		lineageTag: b80bc75c-0000-4000-8000-b80bc75cb80b
+		summarizeBy: none
+		sourceColumn: OrderComment
+
+	column 'Margin Amount' = Sales[NetAmount] - Sales[CostAmount]
+		dataType: double
+		formatString: #,0.00
+		lineageTag: aec8f7bc-0000-4000-8000-aec8f7bcaec8
+		summarizeBy: sum
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("sql-prod-01.northwind.local", "RetailDW"),
+				    dbo_FactSales = Source{[Schema="dbo",Item="FactSales"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(dbo_FactSales, each [OrderDate] >= #date(2019, 1, 1)),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"ETL_LoadId"})
+				in
+				    #"Removed Columns"

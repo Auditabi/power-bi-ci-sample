@@ -1,0 +1,40 @@
+name: Power BI model audit
+
+on:
+  pull_request:
+    paths:
+      - "**/*.SemanticModel/**"
+  push:
+    branches: [main]
+    paths:
+      - "**/*.SemanticModel/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit the semantic model
+        env:
+          AUDITABI_TOKEN: ${{ secrets.AUDITABI_TOKEN }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ -z "$AUDITABI_TOKEN" ]; then
+            echo "::notice::No AUDITABI_TOKEN secret here (a fork, or a copy of this repository): add a Team token with the audit:static scope to run the audit."
+            exit 0
+          fi
+          if [ "$EVENT" = "pull_request" ]; then
+            # Fails only on a finding the main branch does not have.
+            npx --yes @auditabi/cli@1.1.0 audit "Northwind Retail.SemanticModel" --baseline main --summary "$GITHUB_STEP_SUMMARY"
+          else
+            # The main branch records the baseline the pull requests are compared with. This sample keeps its defects on
+            # purpose, so --min-score 0 lets main pass; in your repository, put your own gate here.
+            npx --yes @auditabi/cli@1.1.0 audit "Northwind Retail.SemanticModel" --save-baseline main --min-score 0 --summary "$GITHUB_STEP_SUMMARY"
+          fi

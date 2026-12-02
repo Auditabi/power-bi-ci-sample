@@ -1,0 +1,43 @@
+table Customer
+	lineageTag: ad89eb98-0000-4000-8000-ad89eb98ad89
+
+	column CustomerCode
+		dataType: string
+		isKey
+		lineageTag: 320e4700-0000-4000-8000-320e4700320e
+		summarizeBy: none
+		sourceColumn: CustomerCode
+
+	column CustomerName
+		dataType: string
+		lineageTag: 400d0c08-0000-4000-8000-400d0c08400d
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+	column Country
+		dataType: string
+		lineageTag: a357323b-0000-4000-8000-a357323ba357
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Segment
+		dataType: string
+		lineageTag: e1d9857c-0000-4000-8000-e1d9857ce1d9
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column Email
+		dataType: string
+		lineageTag: f64f2858-0000-4000-8000-f64f2858f64f
+		summarizeBy: none
+		sourceColumn: Email
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\jane.doe\Documents\Customers 2024 final v3.xlsx"), null, true),
+				    Sheet = Source{[Item="Customers",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true])
+				in
+				    #"Promoted Headers"

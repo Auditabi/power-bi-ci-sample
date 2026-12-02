@@ -1,0 +1,53 @@
+table Calendar
+	lineageTag: 7609ffde-0000-4000-8000-7609ffde7609
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: e58f0db8-0000-4000-8000-e58f0db8e58f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: cedbae60-0000-4000-8000-cedbae60cedb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column MonthNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e0d445cf-0000-4000-8000-e0d445cfe0d4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthNumber]
+
+	column MonthName
+		dataType: string
+		lineageTag: 4924e5e0-0000-4000-8000-4924e5e04924
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthName]
+
+	column Quarter
+		dataType: string
+		lineageTag: 6e0a1de4-0000-4000-8000-6e0a1de46e0a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+	column IsWorkingDay
+		dataType: boolean
+		lineageTag: b14f791c-0000-4000-8000-b14f791cb14f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [IsWorkingDay]
+
+	partition Calendar = calculated
+		mode: import
+		source = ADDCOLUMNS(CALENDAR(DATE(2020, 1, 1), DATE(2026, 12, 31)), "Year", YEAR([Date]), "MonthNumber", MONTH([Date]), "MonthName", FORMAT([Date], "MMMM"), "Quarter", "Q" & FORMAT([Date], "q"), "IsWorkingDay", WEEKDAY([Date], 2) < 6)

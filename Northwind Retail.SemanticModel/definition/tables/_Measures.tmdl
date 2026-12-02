@@ -1,0 +1,68 @@
+table _Measures
+	lineageTag: 789fc35c-0000-4000-8000-789fc35c789f
+
+	measure 'Total Sales' = SUM(Sales[NetAmount])
+		formatString: #,0.00
+		lineageTag: 31ce4d81-0000-4000-8000-31ce4d8131ce
+
+	measure 'Total Cost' = SUM(Sales[CostAmount])
+		formatString: #,0.00
+		lineageTag: f8f40dec-0000-4000-8000-f8f40decf8f4
+
+	measure 'Margin %' = ([Total Sales] - [Total Cost]) / [Total Sales]
+		formatString: 0.0%
+		lineageTag: 5322c344-0000-4000-8000-5322c3445322
+
+	measure 'Sales YTD' = TOTALYTD([Total Sales], Sales[OrderDate])
+		formatString: #,0.00
+		lineageTag: cbc20a38-0000-4000-8000-cbc20a38cbc2
+
+	measure 'Sales LY' = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Calendar[Date]))
+		formatString: #,0.00
+		lineageTag: c11f3dbc-0000-4000-8000-c11f3dbcc11f
+
+	measure 'Sales 2024' = CALCULATE([Total Sales], Calendar[Year] = 2024)
+		formatString: #,0.00
+		lineageTag: 0ad06030-0000-4000-8000-0ad060300ad0
+
+	measure 'Sales Bikes' = CALCULATE([Total Sales], FILTER(ALL(Product), Product[Category] = "Bikes"))
+		formatString: #,0.00
+		lineageTag: ce308b11-0000-4000-8000-ce308b11ce30
+
+	measure 'Avg Order Value' = IFERROR([Total Sales] / DISTINCTCOUNT(Sales[OrderDate]), 0)
+		formatString: #,0.00
+		lineageTag: 4e951820-0000-4000-8000-4e9518204e95
+
+	measure 'Sales Shipped' = CALCULATE([Total Sales], USERELATIONSHIP(Sales[ShipDate], Calendar[Date]))
+		formatString: #,0.00
+		lineageTag: e99c4bcc-0000-4000-8000-e99c4bcce99c
+
+	measure 'Budget vs Actual' = [Total Sales] - SUM('Budget FY'[BudgetAmount])
+		formatString: #,0
+		lineageTag: 54bbd45c-0000-4000-8000-54bbd45c54bb
+
+	measure 'Top Customer' = IF(HASONEVALUE(Customer[CustomerName]), VALUES(Customer[CustomerName]), BLANK())
+		lineageTag: 0ccb1a0c-0000-4000-8000-0ccb1a0c0ccb
+
+	measure 'Heavy Margin' = SUMX(Sales, Sales[NetAmount] - Sales[CostAmount])
+		formatString: #,0.00
+		lineageTag: 4e29c270-0000-4000-8000-4e29c2704e29
+
+	measure Ratio = [Total Sales] / [Total Cost]
+		lineageTag: c1cba29d-0000-4000-8000-c1cba29dc1cb
+
+	measure 'Share of Country' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Sales[CustomerCode])))
+		formatString: 0.0%
+		lineageTag: 237d0c70-0000-4000-8000-237d0c70237d
+
+	column Value
+		dataType: int64
+		isHidden
+		lineageTag: cc541862-0000-4000-8000-cc541862cc54
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Value", BLANK())

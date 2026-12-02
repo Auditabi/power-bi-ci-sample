@@ -1,0 +1,32 @@
+table 'Budget FY'
+	lineageTag: 7db9f5d8-0000-4000-8000-7db9f5d87db9
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a2ddf18-0000-4000-8000-7a2ddf187a2d
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Category
+		dataType: string
+		lineageTag: 6a84ee80-0000-4000-8000-6a84ee806a84
+		summarizeBy: none
+		sourceColumn: Category
+
+	column BudgetAmount
+		dataType: double
+		formatString: #,0
+		lineageTag: 09f567b0-0000-4000-8000-09f567b009f5
+		summarizeBy: sum
+		sourceColumn: BudgetAmount
+
+	partition 'Budget FY' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("\\northwind-files\planning\Budget plan.xlsx"), null, true),
+				    Sheet = Source{[Item="Budget",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true])
+				in
+				    #"Promoted Headers"
